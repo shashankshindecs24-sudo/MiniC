@@ -1,0 +1,335 @@
+
+==============================================================
+PHASE 1: LEXICAL ANALYSIS - token table
+==============================================================
+
+LINE  COL   TYPE        VALUE
+------------------------------------
+2     1     KEYWORD     int
+2     5     IDENTIFIER  n
+2     6     SEPARATOR   ;
+3     1     KEYWORD     read
+3     5     SEPARATOR   (
+3     6     IDENTIFIER  n
+3     7     SEPARATOR   )
+3     8     SEPARATOR   ;
+4     1     KEYWORD     int
+4     5     IDENTIFIER  fact
+4     10    OPERATOR    =
+4     12    NUMBER      1
+4     13    SEPARATOR   ;
+5     1     KEYWORD     int
+5     5     IDENTIFIER  i
+5     7     OPERATOR    =
+5     9     NUMBER      1
+5     10    SEPARATOR   ;
+6     1     KEYWORD     int
+6     5     IDENTIFIER  unused
+6     12    OPERATOR    =
+6     14    NUMBER      99
+6     16    SEPARATOR   ;
+7     1     KEYWORD     while
+7     7     SEPARATOR   (
+7     8     IDENTIFIER  i
+7     10    OPERATOR    <=
+7     13    IDENTIFIER  n
+7     14    SEPARATOR   )
+7     16    SEPARATOR   {
+8     5     IDENTIFIER  fact
+8     10    OPERATOR    =
+8     12    IDENTIFIER  fact
+8     17    OPERATOR    *
+8     19    IDENTIFIER  i
+8     21    OPERATOR    +
+8     23    NUMBER      0
+8     24    SEPARATOR   ;
+9     5     IDENTIFIER  i
+9     7     OPERATOR    =
+9     9     IDENTIFIER  i
+9     11    OPERATOR    +
+9     13    NUMBER      1
+9     14    SEPARATOR   ;
+10    1     SEPARATOR   }
+11    1     KEYWORD     int
+11    5     IDENTIFIER  zero
+11    10    OPERATOR    =
+11    12    IDENTIFIER  n
+11    14    OPERATOR    *
+11    16    NUMBER      0
+11    17    SEPARATOR   ;
+12    1     KEYWORD     if
+12    4     SEPARATOR   (
+12    5     IDENTIFIER  n
+12    7     OPERATOR    >
+12    9     NUMBER      0
+12    11    OPERATOR    &&
+12    14    KEYWORD     true
+12    18    SEPARATOR   )
+12    20    SEPARATOR   {
+13    5     KEYWORD     print
+13    10    SEPARATOR   (
+13    11    IDENTIFIER  fact
+13    15    SEPARATOR   )
+13    16    SEPARATOR   ;
+14    1     SEPARATOR   }
+14    3     KEYWORD     else
+14    8     SEPARATOR   {
+15    5     KEYWORD     print
+15    10    SEPARATOR   (
+15    11    IDENTIFIER  zero
+15    15    SEPARATOR   )
+15    16    SEPARATOR   ;
+16    1     SEPARATOR   }
+
+==============================================================
+PHASE 2: SYNTAX ANALYSIS - abstract syntax tree
+==============================================================
+
+Program
+|-- VarDecl int n
+|-- Read n
+|-- VarDecl int fact
+|   +-- Num 1
+|-- VarDecl int i
+|   +-- Num 1
+|-- VarDecl int unused
+|   +-- Num 99
+|-- While
+|   |-- BinOp <=
+|   |   |-- Var i
+|   |   +-- Var n
+|   +-- Block
+|       |-- Assign fact
+|       |   +-- BinOp +
+|       |       |-- BinOp *
+|       |       |   |-- Var fact
+|       |       |   +-- Var i
+|       |       +-- Num 0
+|       +-- Assign i
+|           +-- BinOp +
+|               |-- Var i
+|               +-- Num 1
+|-- VarDecl int zero
+|   +-- BinOp *
+|       |-- Var n
+|       +-- Num 0
++-- If
+    |-- BinOp &&
+    |   |-- BinOp >
+    |   |   |-- Var n
+    |   |   +-- Num 0
+    |   +-- Bool true
+    |-- Block
+    |   +-- Print
+    |       +-- Var fact
+    +-- Block
+        +-- Print
+            +-- Var zero
+
+==============================================================
+PHASE 3: SEMANTIC ANALYSIS - checks, typed AST, symbol table
+==============================================================
+
+Semantic checks passed. Typed AST:
+
+Program
+|-- VarDecl int n
+|-- Read n
+|-- VarDecl int fact
+|   +-- Num 1   : int
+|-- VarDecl int i
+|   +-- Num 1   : int
+|-- VarDecl int unused
+|   +-- Num 99   : int
+|-- While
+|   |-- BinOp <=   : bool
+|   |   |-- Var i   : int
+|   |   +-- Var n   : int
+|   +-- Block
+|       |-- Assign fact
+|       |   +-- BinOp +   : int
+|       |       |-- BinOp *   : int
+|       |       |   |-- Var fact   : int
+|       |       |   +-- Var i   : int
+|       |       +-- Num 0   : int
+|       +-- Assign i
+|           +-- BinOp +   : int
+|               |-- Var i   : int
+|               +-- Num 1   : int
+|-- VarDecl int zero
+|   +-- BinOp *   : int
+|       |-- Var n   : int
+|       +-- Num 0   : int
++-- If
+    |-- BinOp &&   : bool
+    |   |-- BinOp >   : bool
+    |   |   |-- Var n   : int
+    |   |   +-- Num 0   : int
+    |   +-- Bool true   : bool
+    |-- Block
+    |   +-- Print
+    |       +-- Var fact   : int
+    +-- Block
+        +-- Print
+            +-- Var zero   : int
+
+Symbol table:
+
+NAME      UNIQUE    TYPE   SCOPE    LINE  ADDR  VALUE
+--------------------------------------------------------
+n         n         int    global   2     0     -
+fact      fact      int    global   4     1     1
+i         i         int    global   5     2     1
+unused    unused    int    global   6     3     99
+zero      zero      int    global   11    4     -
+
+==============================================================
+PHASE 4: INTERMEDIATE CODE - three-address code
+==============================================================
+
+    n = 0
+    read n
+    fact = 1
+    i = 1
+    unused = 99
+L1:
+    t1 = i <= n
+    ifFalse t1 goto L2
+    t2 = fact * i
+    t3 = t2 + 0
+    fact = t3
+    t4 = i + 1
+    i = t4
+    goto L1
+L2:
+    t5 = n * 0
+    zero = t5
+    t6 = n > 0
+    t7 = t6 && true
+    ifFalse t7 goto L3
+    print fact
+    goto L4
+L3:
+    print zero
+L4:
+
+==============================================================
+PHASE 5: CODE OPTIMIZATION - before / after
+==============================================================
+
+TAC BEFORE optimization (25 instructions):
+
+    n = 0
+    read n
+    fact = 1
+    i = 1
+    unused = 99
+L1:
+    t1 = i <= n
+    ifFalse t1 goto L2
+    t2 = fact * i
+    t3 = t2 + 0
+    fact = t3
+    t4 = i + 1
+    i = t4
+    goto L1
+L2:
+    t5 = n * 0
+    zero = t5
+    t6 = n > 0
+    t7 = t6 && true
+    ifFalse t7 goto L3
+    print fact
+    goto L4
+L3:
+    print zero
+L4:
+
+TAC AFTER optimization (19 instructions):
+
+    n = 0
+    read n
+    fact = 1
+    i = 1
+L1:
+    t1 = i <= n
+    ifFalse t1 goto L2
+    fact = fact * i
+    i = i + 1
+    goto L1
+L2:
+    zero = 0
+    t7 = n > 0
+    ifFalse t7 goto L3
+    print fact
+    goto L4
+L3:
+    print zero
+L4:
+
+Techniques applied:
+  - Constant propagation: 1
+  - Algebraic simplification: 3
+  - Redundant temporary elimination: 4
+  - Dead code elimination (unused assignments): 2
+
+Instructions: 25 -> 19  (6 removed, 24% reduction)
+
+==============================================================
+PHASE 6: TARGET CODE - stack machine
+==============================================================
+
+    PUSH   0
+    STORE  0          ; n
+    READ   0          ; n
+    PUSH   1
+    STORE  1          ; fact
+    PUSH   1
+    STORE  2          ; i
+L1:
+    LOAD   2          ; i
+    LOAD   0          ; n
+    LE
+    STORE  5          ; t1
+    LOAD   5          ; t1
+    JZ     L2
+    LOAD   1          ; fact
+    LOAD   2          ; i
+    MUL
+    STORE  1          ; fact
+    LOAD   2          ; i
+    PUSH   1
+    ADD
+    STORE  2          ; i
+    JMP    L1
+L2:
+    PUSH   0
+    STORE  4          ; zero
+    LOAD   0          ; n
+    PUSH   0
+    GT
+    STORE  6          ; t7
+    LOAD   6          ; t7
+    JZ     L3
+    LOAD   1          ; fact
+    PRINT
+    JMP    L4
+L3:
+    LOAD   4          ; zero
+    PRINT
+L4:
+    HALT
+
+Memory map (address -> name):
+  [0] n (int)
+  [1] fact (int)
+  [2] i (int)
+  [4] zero (int)
+  [5] t1 (bool)
+  [6] t7 (bool)
+
+==============================================================
+EXECUTION - program output
+==============================================================
+
+2

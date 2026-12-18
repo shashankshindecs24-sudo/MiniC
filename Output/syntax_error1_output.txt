@@ -1,0 +1,59 @@
+
+==============================================================
+PHASE 1: LEXICAL ANALYSIS - token table
+==============================================================
+
+LINE  COL   TYPE        VALUE
+------------------------------------
+1     1     KEYWORD     int
+1     5     IDENTIFIER  x
+1     7     OPERATOR    =
+1     9     SEPARATOR   ;
+2     1     KEYWORD     int
+2     5     IDENTIFIER  y
+2     7     OPERATOR    =
+2     9     NUMBER      5
+3     1     KEYWORD     print
+3     6     SEPARATOR   (
+3     7     IDENTIFIER  y
+3     8     SEPARATOR   )
+3     9     SEPARATOR   ;
+4     1     KEYWORD     if
+4     4     SEPARATOR   (
+4     5     IDENTIFIER  y
+4     7     OPERATOR    >
+4     9     NUMBER      2
+4     11    SEPARATOR   {
+5     5     KEYWORD     print
+5     10    SEPARATOR   (
+5     11    IDENTIFIER  y
+5     12    SEPARATOR   )
+5     13    SEPARATOR   ;
+6     1     SEPARATOR   }
+7     1     KEYWORD     while
+7     7     IDENTIFIER  y
+7     9     OPERATOR    <
+7     11    NUMBER      3
+7     12    SEPARATOR   )
+7     14    SEPARATOR   {
+7     16    IDENTIFIER  x
+7     18    OPERATOR    =
+7     20    NUMBER      1
+7     21    SEPARATOR   ;
+7     23    SEPARATOR   }
+8     1     KEYWORD     print
+8     6     SEPARATOR   (
+8     7     IDENTIFIER  x
+8     8     SEPARATOR   )
+8     9     SEPARATOR   ;
+
+==============================================================
+PHASE 2: SYNTAX ANALYSIS - abstract syntax tree
+==============================================================
+
+Syntax Error (line 1, col 9): expected an expression, found ';'
+Syntax Error (line 2, col 10): expected ';' after declaration, found 'print'
+Syntax Error (line 4, col 10): expected ')' after condition, found '{'
+Syntax Error (line 7, col 6): expected '(' after 'while', found 'y'
+
+4 syntax error(s). Compilation failed.

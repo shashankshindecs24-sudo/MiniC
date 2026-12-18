@@ -1,0 +1,10 @@
+﻿Test file,Input,Output (unoptimized),Output (optimized),TAC instructions,Target instructions,Status
+valid1.mc,-,15,15,12 -> 10,28 -> 24,PASS
+valid2.mc,-,10,10,15 -> 1,39 -> 3,PASS
+valid3.mc,4,2 | 1 | 4,2 | 1 | 4,15 -> 12,31 -> 25,PASS
+valid3.mc,7,2 | 1 | 0,2 | 1 | 0,15 -> 12,31 -> 25,PASS
+valid4.mc,-,50,50,5 -> 1,15 -> 3,PASS
+valid5.mc,5,120,120,25 -> 19,58 -> 40,PASS
+valid5.mc,0,0,0,25 -> 19,58 -> 40,PASS
+valid6.mc,-,14 | 20 | 2 | -3 | -1 | 5 | true | true | true | false | true,14 | 20 | 2 | -3 | -1 | 5 | true | true | true | false | true,32 -> 11,100 -> 23,PASS
+runtime_error1.mc,-,runtime error: division by zero,runtime error: division by zero,4 -> 2,11 -> 7,PASS

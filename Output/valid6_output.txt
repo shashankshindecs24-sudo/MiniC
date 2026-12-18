@@ -1,0 +1,398 @@
+
+==============================================================
+PHASE 1: LEXICAL ANALYSIS - token table
+==============================================================
+
+LINE  COL   TYPE        VALUE
+------------------------------------
+2     1     KEYWORD     print
+2     6     SEPARATOR   (
+2     7     NUMBER      2
+2     9     OPERATOR    +
+2     11    NUMBER      3
+2     13    OPERATOR    *
+2     15    NUMBER      4
+2     16    SEPARATOR   )
+2     17    SEPARATOR   ;
+3     1     KEYWORD     print
+3     6     SEPARATOR   (
+3     7     SEPARATOR   (
+3     8     NUMBER      2
+3     10    OPERATOR    +
+3     12    NUMBER      3
+3     13    SEPARATOR   )
+3     15    OPERATOR    *
+3     17    NUMBER      4
+3     18    SEPARATOR   )
+3     19    SEPARATOR   ;
+4     1     KEYWORD     print
+4     6     SEPARATOR   (
+4     7     NUMBER      17
+4     10    OPERATOR    %
+4     12    NUMBER      5
+4     13    SEPARATOR   )
+4     14    SEPARATOR   ;
+5     1     KEYWORD     print
+5     6     SEPARATOR   (
+5     7     OPERATOR    -
+5     8     NUMBER      7
+5     10    OPERATOR    /
+5     12    NUMBER      2
+5     13    SEPARATOR   )
+5     14    SEPARATOR   ;
+6     1     KEYWORD     print
+6     6     SEPARATOR   (
+6     7     OPERATOR    -
+6     8     NUMBER      7
+6     10    OPERATOR    %
+6     12    NUMBER      2
+6     13    SEPARATOR   )
+6     14    SEPARATOR   ;
+7     1     KEYWORD     print
+7     6     SEPARATOR   (
+7     7     NUMBER      10
+7     10    OPERATOR    -
+7     12    NUMBER      3
+7     14    OPERATOR    -
+7     16    NUMBER      2
+7     17    SEPARATOR   )
+7     18    SEPARATOR   ;
+8     1     KEYWORD     print
+8     6     SEPARATOR   (
+8     7     NUMBER      3
+8     9     OPERATOR    <
+8     11    NUMBER      4
+8     12    SEPARATOR   )
+8     13    SEPARATOR   ;
+9     1     KEYWORD     print
+9     6     SEPARATOR   (
+9     7     NUMBER      3
+9     9     OPERATOR    >=
+9     12    NUMBER      4
+9     14    OPERATOR    ||
+9     17    NUMBER      2
+9     19    OPERATOR    ==
+9     22    NUMBER      2
+9     23    SEPARATOR   )
+9     24    SEPARATOR   ;
+10    1     KEYWORD     print
+10    6     SEPARATOR   (
+10    7     OPERATOR    !
+10    8     SEPARATOR   (
+10    9     NUMBER      1
+10    11    OPERATOR    !=
+10    14    NUMBER      1
+10    15    SEPARATOR   )
+10    16    SEPARATOR   )
+10    17    SEPARATOR   ;
+11    1     KEYWORD     bool
+11    6     IDENTIFIER  p
+11    8     OPERATOR    =
+11    10    KEYWORD     true
+11    14    SEPARATOR   ;
+12    1     KEYWORD     bool
+12    6     IDENTIFIER  q
+12    8     OPERATOR    =
+12    10    KEYWORD     false
+12    15    SEPARATOR   ;
+13    1     KEYWORD     print
+13    6     SEPARATOR   (
+13    7     IDENTIFIER  p
+13    9     OPERATOR    &&
+13    12    IDENTIFIER  q
+13    13    SEPARATOR   )
+13    14    SEPARATOR   ;
+14    1     KEYWORD     print
+14    6     SEPARATOR   (
+14    7     IDENTIFIER  p
+14    9     OPERATOR    !=
+14    12    IDENTIFIER  q
+14    13    SEPARATOR   )
+14    14    SEPARATOR   ;
+
+==============================================================
+PHASE 2: SYNTAX ANALYSIS - abstract syntax tree
+==============================================================
+
+Program
+|-- Print
+|   +-- BinOp +
+|       |-- Num 2
+|       +-- BinOp *
+|           |-- Num 3
+|           +-- Num 4
+|-- Print
+|   +-- BinOp *
+|       |-- BinOp +
+|       |   |-- Num 2
+|       |   +-- Num 3
+|       +-- Num 4
+|-- Print
+|   +-- BinOp %
+|       |-- Num 17
+|       +-- Num 5
+|-- Print
+|   +-- BinOp /
+|       |-- UnaryOp -
+|       |   +-- Num 7
+|       +-- Num 2
+|-- Print
+|   +-- BinOp %
+|       |-- UnaryOp -
+|       |   +-- Num 7
+|       +-- Num 2
+|-- Print
+|   +-- BinOp -
+|       |-- BinOp -
+|       |   |-- Num 10
+|       |   +-- Num 3
+|       +-- Num 2
+|-- Print
+|   +-- BinOp <
+|       |-- Num 3
+|       +-- Num 4
+|-- Print
+|   +-- BinOp ||
+|       |-- BinOp >=
+|       |   |-- Num 3
+|       |   +-- Num 4
+|       +-- BinOp ==
+|           |-- Num 2
+|           +-- Num 2
+|-- Print
+|   +-- UnaryOp !
+|       +-- BinOp !=
+|           |-- Num 1
+|           +-- Num 1
+|-- VarDecl bool p
+|   +-- Bool true
+|-- VarDecl bool q
+|   +-- Bool false
+|-- Print
+|   +-- BinOp &&
+|       |-- Var p
+|       +-- Var q
++-- Print
+    +-- BinOp !=
+        |-- Var p
+        +-- Var q
+
+==============================================================
+PHASE 3: SEMANTIC ANALYSIS - checks, typed AST, symbol table
+==============================================================
+
+Semantic checks passed. Typed AST:
+
+Program
+|-- Print
+|   +-- BinOp +   : int
+|       |-- Num 2   : int
+|       +-- BinOp *   : int
+|           |-- Num 3   : int
+|           +-- Num 4   : int
+|-- Print
+|   +-- BinOp *   : int
+|       |-- BinOp +   : int
+|       |   |-- Num 2   : int
+|       |   +-- Num 3   : int
+|       +-- Num 4   : int
+|-- Print
+|   +-- BinOp %   : int
+|       |-- Num 17   : int
+|       +-- Num 5   : int
+|-- Print
+|   +-- BinOp /   : int
+|       |-- UnaryOp -   : int
+|       |   +-- Num 7   : int
+|       +-- Num 2   : int
+|-- Print
+|   +-- BinOp %   : int
+|       |-- UnaryOp -   : int
+|       |   +-- Num 7   : int
+|       +-- Num 2   : int
+|-- Print
+|   +-- BinOp -   : int
+|       |-- BinOp -   : int
+|       |   |-- Num 10   : int
+|       |   +-- Num 3   : int
+|       +-- Num 2   : int
+|-- Print
+|   +-- BinOp <   : bool
+|       |-- Num 3   : int
+|       +-- Num 4   : int
+|-- Print
+|   +-- BinOp ||   : bool
+|       |-- BinOp >=   : bool
+|       |   |-- Num 3   : int
+|       |   +-- Num 4   : int
+|       +-- BinOp ==   : bool
+|           |-- Num 2   : int
+|           +-- Num 2   : int
+|-- Print
+|   +-- UnaryOp !   : bool
+|       +-- BinOp !=   : bool
+|           |-- Num 1   : int
+|           +-- Num 1   : int
+|-- VarDecl bool p
+|   +-- Bool true   : bool
+|-- VarDecl bool q
+|   +-- Bool false   : bool
+|-- Print
+|   +-- BinOp &&   : bool
+|       |-- Var p   : bool
+|       +-- Var q   : bool
++-- Print
+    +-- BinOp !=   : bool
+        |-- Var p   : bool
+        +-- Var q   : bool
+
+Symbol table:
+
+NAME      UNIQUE    TYPE   SCOPE    LINE  ADDR  VALUE
+--------------------------------------------------------
+p         p         bool   global   11    0     true
+q         q         bool   global   12    1     false
+
+==============================================================
+PHASE 4: INTERMEDIATE CODE - three-address code
+==============================================================
+
+    t1 = 3 * 4
+    t2 = 2 + t1
+    print t2
+    t3 = 2 + 3
+    t4 = t3 * 4
+    print t4
+    t5 = 17 % 5
+    print t5
+    t6 = - 7
+    t7 = t6 / 2
+    print t7
+    t8 = - 7
+    t9 = t8 % 2
+    print t9
+    t10 = 10 - 3
+    t11 = t10 - 2
+    print t11
+    t12 = 3 < 4
+    print t12
+    t13 = 3 >= 4
+    t14 = 2 == 2
+    t15 = t13 || t14
+    print t15
+    t16 = 1 != 1
+    t17 = ! t16
+    print t17
+    p = true
+    q = false
+    t18 = p && q
+    print t18
+    t19 = p != q
+    print t19
+
+==============================================================
+PHASE 5: CODE OPTIMIZATION - before / after
+==============================================================
+
+TAC BEFORE optimization (32 instructions):
+
+    t1 = 3 * 4
+    t2 = 2 + t1
+    print t2
+    t3 = 2 + 3
+    t4 = t3 * 4
+    print t4
+    t5 = 17 % 5
+    print t5
+    t6 = - 7
+    t7 = t6 / 2
+    print t7
+    t8 = - 7
+    t9 = t8 % 2
+    print t9
+    t10 = 10 - 3
+    t11 = t10 - 2
+    print t11
+    t12 = 3 < 4
+    print t12
+    t13 = 3 >= 4
+    t14 = 2 == 2
+    t15 = t13 || t14
+    print t15
+    t16 = 1 != 1
+    t17 = ! t16
+    print t17
+    p = true
+    q = false
+    t18 = p && q
+    print t18
+    t19 = p != q
+    print t19
+
+TAC AFTER optimization (11 instructions):
+
+    print 14
+    print 20
+    print 2
+    print -3
+    print -1
+    print 5
+    print true
+    print true
+    print true
+    print false
+    print true
+
+Techniques applied:
+  - Constant folding: 19
+  - Constant propagation: 23
+  - Dead code elimination (unused assignments): 21
+
+Instructions: 32 -> 11  (21 removed, 66% reduction)
+
+==============================================================
+PHASE 6: TARGET CODE - stack machine
+==============================================================
+
+    PUSH   14
+    PRINT
+    PUSH   20
+    PRINT
+    PUSH   2
+    PRINT
+    PUSH   -3
+    PRINT
+    PUSH   -1
+    PRINT
+    PUSH   5
+    PRINT
+    PUSH   1
+    PRINTB
+    PUSH   1
+    PRINTB
+    PUSH   1
+    PRINTB
+    PUSH   0
+    PRINTB
+    PUSH   1
+    PRINTB
+    HALT
+
+Memory map (address -> name):
+  (no memory needed - everything was computed at compile time)
+
+==============================================================
+EXECUTION - program output
+==============================================================
+
+14
+20
+2
+-3
+-1
+5
+true
+true
+true
+false
+true

@@ -1,0 +1,195 @@
+
+==============================================================
+PHASE 1: LEXICAL ANALYSIS - token table
+==============================================================
+
+LINE  COL   TYPE        VALUE
+------------------------------------
+2     1     KEYWORD     int
+2     5     IDENTIFIER  i
+2     7     OPERATOR    =
+2     9     NUMBER      1
+2     10    SEPARATOR   ;
+3     1     KEYWORD     int
+3     5     IDENTIFIER  sum
+3     9     OPERATOR    =
+3     11    NUMBER      0
+3     12    SEPARATOR   ;
+4     1     KEYWORD     while
+4     7     SEPARATOR   (
+4     8     IDENTIFIER  i
+4     10    OPERATOR    <=
+4     13    NUMBER      5
+4     14    SEPARATOR   )
+4     16    SEPARATOR   {
+5     5     IDENTIFIER  sum
+5     9     OPERATOR    =
+5     11    IDENTIFIER  sum
+5     15    OPERATOR    +
+5     17    IDENTIFIER  i
+5     18    SEPARATOR   ;
+6     5     IDENTIFIER  i
+6     7     OPERATOR    =
+6     9     IDENTIFIER  i
+6     11    OPERATOR    +
+6     13    NUMBER      1
+6     14    SEPARATOR   ;
+7     1     SEPARATOR   }
+8     1     KEYWORD     print
+8     6     SEPARATOR   (
+8     7     IDENTIFIER  sum
+8     10    SEPARATOR   )
+8     11    SEPARATOR   ;
+
+==============================================================
+PHASE 2: SYNTAX ANALYSIS - abstract syntax tree
+==============================================================
+
+Program
+|-- VarDecl int i
+|   +-- Num 1
+|-- VarDecl int sum
+|   +-- Num 0
+|-- While
+|   |-- BinOp <=
+|   |   |-- Var i
+|   |   +-- Num 5
+|   +-- Block
+|       |-- Assign sum
+|       |   +-- BinOp +
+|       |       |-- Var sum
+|       |       +-- Var i
+|       +-- Assign i
+|           +-- BinOp +
+|               |-- Var i
+|               +-- Num 1
++-- Print
+    +-- Var sum
+
+==============================================================
+PHASE 3: SEMANTIC ANALYSIS - checks, typed AST, symbol table
+==============================================================
+
+Semantic checks passed. Typed AST:
+
+Program
+|-- VarDecl int i
+|   +-- Num 1   : int
+|-- VarDecl int sum
+|   +-- Num 0   : int
+|-- While
+|   |-- BinOp <=   : bool
+|   |   |-- Var i   : int
+|   |   +-- Num 5   : int
+|   +-- Block
+|       |-- Assign sum
+|       |   +-- BinOp +   : int
+|       |       |-- Var sum   : int
+|       |       +-- Var i   : int
+|       +-- Assign i
+|           +-- BinOp +   : int
+|               |-- Var i   : int
+|               +-- Num 1   : int
++-- Print
+    +-- Var sum   : int
+
+Symbol table:
+
+NAME      UNIQUE    TYPE   SCOPE    LINE  ADDR  VALUE
+--------------------------------------------------------
+i         i         int    global   2     0     1
+sum       sum       int    global   3     1     0
+
+==============================================================
+PHASE 4: INTERMEDIATE CODE - three-address code
+==============================================================
+
+    i = 1
+    sum = 0
+L1:
+    t1 = i <= 5
+    ifFalse t1 goto L2
+    t2 = sum + i
+    sum = t2
+    t3 = i + 1
+    i = t3
+    goto L1
+L2:
+    print sum
+
+==============================================================
+PHASE 5: CODE OPTIMIZATION - before / after
+==============================================================
+
+TAC BEFORE optimization (12 instructions):
+
+    i = 1
+    sum = 0
+L1:
+    t1 = i <= 5
+    ifFalse t1 goto L2
+    t2 = sum + i
+    sum = t2
+    t3 = i + 1
+    i = t3
+    goto L1
+L2:
+    print sum
+
+TAC AFTER optimization (10 instructions):
+
+    i = 1
+    sum = 0
+L1:
+    t1 = i <= 5
+    ifFalse t1 goto L2
+    sum = sum + i
+    i = i + 1
+    goto L1
+L2:
+    print sum
+
+Techniques applied:
+  - Redundant temporary elimination: 2
+
+Instructions: 12 -> 10  (2 removed, 17% reduction)
+
+==============================================================
+PHASE 6: TARGET CODE - stack machine
+==============================================================
+
+    PUSH   1
+    STORE  0          ; i
+    PUSH   0
+    STORE  1          ; sum
+L1:
+    LOAD   0          ; i
+    PUSH   5
+    LE
+    STORE  2          ; t1
+    LOAD   2          ; t1
+    JZ     L2
+    LOAD   1          ; sum
+    LOAD   0          ; i
+    ADD
+    STORE  1          ; sum
+    LOAD   0          ; i
+    PUSH   1
+    ADD
+    STORE  0          ; i
+    JMP    L1
+L2:
+    LOAD   1          ; sum
+    PRINT
+    HALT
+
+Memory map (address -> name):
+  [0] i (int)
+  [1] sum (int)
+  [2] t1 (bool)
+
+==============================================================
+EXECUTION - program output
+==============================================================
+
+15

@@ -1,0 +1,198 @@
+
+==============================================================
+PHASE 1: LEXICAL ANALYSIS - token table
+==============================================================
+
+LINE  COL   TYPE        VALUE
+------------------------------------
+2     1     KEYWORD     int
+2     5     IDENTIFIER  a
+2     7     OPERATOR    =
+2     9     NUMBER      10
+2     11    SEPARATOR   ;
+3     1     KEYWORD     int
+3     5     IDENTIFIER  b
+3     7     OPERATOR    =
+3     9     IDENTIFIER  a
+3     11    OPERATOR    +
+3     13    NUMBER      20
+3     16    OPERATOR    *
+3     18    NUMBER      2
+3     19    SEPARATOR   ;
+4     1     KEYWORD     bool
+4     6     IDENTIFIER  big
+4     10    OPERATOR    =
+4     12    IDENTIFIER  b
+4     14    OPERATOR    >
+4     16    NUMBER      50
+4     19    OPERATOR    &&
+4     22    OPERATOR    !
+4     23    SEPARATOR   (
+4     24    IDENTIFIER  a
+4     26    OPERATOR    ==
+4     29    NUMBER      0
+4     30    SEPARATOR   )
+4     31    SEPARATOR   ;
+5     1     KEYWORD     if
+5     4     SEPARATOR   (
+5     5     IDENTIFIER  big
+5     8     SEPARATOR   )
+5     10    SEPARATOR   {
+6     5     KEYWORD     print
+6     10    SEPARATOR   (
+6     11    IDENTIFIER  b
+6     12    SEPARATOR   )
+6     13    SEPARATOR   ;
+7     1     SEPARATOR   }
+7     3     KEYWORD     else
+7     8     SEPARATOR   {
+8     5     KEYWORD     print
+8     10    SEPARATOR   (
+8     11    IDENTIFIER  a
+8     12    SEPARATOR   )
+8     13    SEPARATOR   ;
+9     1     SEPARATOR   }
+
+==============================================================
+PHASE 2: SYNTAX ANALYSIS - abstract syntax tree
+==============================================================
+
+Program
+|-- VarDecl int a
+|   +-- Num 10
+|-- VarDecl int b
+|   +-- BinOp +
+|       |-- Var a
+|       +-- BinOp *
+|           |-- Num 20
+|           +-- Num 2
+|-- VarDecl bool big
+|   +-- BinOp &&
+|       |-- BinOp >
+|       |   |-- Var b
+|       |   +-- Num 50
+|       +-- UnaryOp !
+|           +-- BinOp ==
+|               |-- Var a
+|               +-- Num 0
++-- If
+    |-- Var big
+    |-- Block
+    |   +-- Print
+    |       +-- Var b
+    +-- Block
+        +-- Print
+            +-- Var a
+
+==============================================================
+PHASE 3: SEMANTIC ANALYSIS - checks, typed AST, symbol table
+==============================================================
+
+Semantic checks passed. Typed AST:
+
+Program
+|-- VarDecl int a
+|   +-- Num 10   : int
+|-- VarDecl int b
+|   +-- BinOp +   : int
+|       |-- Var a   : int
+|       +-- BinOp *   : int
+|           |-- Num 20   : int
+|           +-- Num 2   : int
+|-- VarDecl bool big
+|   +-- BinOp &&   : bool
+|       |-- BinOp >   : bool
+|       |   |-- Var b   : int
+|       |   +-- Num 50   : int
+|       +-- UnaryOp !   : bool
+|           +-- BinOp ==   : bool
+|               |-- Var a   : int
+|               +-- Num 0   : int
++-- If
+    |-- Var big   : bool
+    |-- Block
+    |   +-- Print
+    |       +-- Var b   : int
+    +-- Block
+        +-- Print
+            +-- Var a   : int
+
+Symbol table:
+
+NAME      UNIQUE    TYPE   SCOPE    LINE  ADDR  VALUE
+--------------------------------------------------------
+a         a         int    global   2     0     10
+b         b         int    global   3     1     -
+big       big       bool   global   4     2     -
+
+==============================================================
+PHASE 4: INTERMEDIATE CODE - three-address code
+==============================================================
+
+    a = 10
+    t1 = 20 * 2
+    t2 = a + t1
+    b = t2
+    t3 = b > 50
+    t4 = a == 0
+    t5 = ! t4
+    t6 = t3 && t5
+    big = t6
+    ifFalse big goto L1
+    print b
+    goto L2
+L1:
+    print a
+L2:
+
+==============================================================
+PHASE 5: CODE OPTIMIZATION - before / after
+==============================================================
+
+TAC BEFORE optimization (15 instructions):
+
+    a = 10
+    t1 = 20 * 2
+    t2 = a + t1
+    b = t2
+    t3 = b > 50
+    t4 = a == 0
+    t5 = ! t4
+    t6 = t3 && t5
+    big = t6
+    ifFalse big goto L1
+    print b
+    goto L2
+L1:
+    print a
+L2:
+
+TAC AFTER optimization (1 instructions):
+
+    print 10
+
+Techniques applied:
+  - Constant folding: 6
+  - Constant propagation: 12
+  - Constant branch folding: 1
+  - Unreachable code / redundant jump removal: 5
+  - Dead code elimination (unused assignments): 9
+
+Instructions: 15 -> 1  (14 removed, 93% reduction)
+
+==============================================================
+PHASE 6: TARGET CODE - stack machine
+==============================================================
+
+    PUSH   10
+    PRINT
+    HALT
+
+Memory map (address -> name):
+  (no memory needed - everything was computed at compile time)
+
+==============================================================
+EXECUTION - program output
+==============================================================
+
+10

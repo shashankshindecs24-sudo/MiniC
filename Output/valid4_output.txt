@@ -1,0 +1,117 @@
+
+==============================================================
+PHASE 1: LEXICAL ANALYSIS - token table
+==============================================================
+
+LINE  COL   TYPE        VALUE
+------------------------------------
+2     1     KEYWORD     int
+2     5     IDENTIFIER  a
+2     7     OPERATOR    =
+2     9     NUMBER      10
+2     11    SEPARATOR   ;
+3     1     KEYWORD     int
+3     5     IDENTIFIER  b
+3     7     OPERATOR    =
+3     9     IDENTIFIER  a
+3     11    OPERATOR    +
+3     13    NUMBER      20
+3     16    OPERATOR    *
+3     18    NUMBER      2
+3     19    SEPARATOR   ;
+4     1     KEYWORD     print
+4     6     SEPARATOR   (
+4     7     IDENTIFIER  b
+4     8     SEPARATOR   )
+4     9     SEPARATOR   ;
+
+==============================================================
+PHASE 2: SYNTAX ANALYSIS - abstract syntax tree
+==============================================================
+
+Program
+|-- VarDecl int a
+|   +-- Num 10
+|-- VarDecl int b
+|   +-- BinOp +
+|       |-- Var a
+|       +-- BinOp *
+|           |-- Num 20
+|           +-- Num 2
++-- Print
+    +-- Var b
+
+==============================================================
+PHASE 3: SEMANTIC ANALYSIS - checks, typed AST, symbol table
+==============================================================
+
+Semantic checks passed. Typed AST:
+
+Program
+|-- VarDecl int a
+|   +-- Num 10   : int
+|-- VarDecl int b
+|   +-- BinOp +   : int
+|       |-- Var a   : int
+|       +-- BinOp *   : int
+|           |-- Num 20   : int
+|           +-- Num 2   : int
++-- Print
+    +-- Var b   : int
+
+Symbol table:
+
+NAME      UNIQUE    TYPE   SCOPE    LINE  ADDR  VALUE
+--------------------------------------------------------
+a         a         int    global   2     0     10
+b         b         int    global   3     1     -
+
+==============================================================
+PHASE 4: INTERMEDIATE CODE - three-address code
+==============================================================
+
+    a = 10
+    t1 = 20 * 2
+    t2 = a + t1
+    b = t2
+    print b
+
+==============================================================
+PHASE 5: CODE OPTIMIZATION - before / after
+==============================================================
+
+TAC BEFORE optimization (5 instructions):
+
+    a = 10
+    t1 = 20 * 2
+    t2 = a + t1
+    b = t2
+    print b
+
+TAC AFTER optimization (1 instructions):
+
+    print 50
+
+Techniques applied:
+  - Constant folding: 2
+  - Constant propagation: 4
+  - Dead code elimination (unused assignments): 4
+
+Instructions: 5 -> 1  (4 removed, 80% reduction)
+
+==============================================================
+PHASE 6: TARGET CODE - stack machine
+==============================================================
+
+    PUSH   50
+    PRINT
+    HALT
+
+Memory map (address -> name):
+  (no memory needed - everything was computed at compile time)
+
+==============================================================
+EXECUTION - program output
+==============================================================
+
+50

@@ -1,0 +1,132 @@
+
+==============================================================
+PHASE 1: LEXICAL ANALYSIS - token table
+==============================================================
+
+LINE  COL   TYPE        VALUE
+------------------------------------
+1     1     KEYWORD     int
+1     5     IDENTIFIER  x
+1     7     OPERATOR    =
+1     9     NUMBER      5
+1     10    SEPARATOR   ;
+2     1     KEYWORD     int
+2     5     IDENTIFIER  x
+2     7     OPERATOR    =
+2     9     NUMBER      6
+2     10    SEPARATOR   ;
+3     1     IDENTIFIER  y
+3     3     OPERATOR    =
+3     5     NUMBER      10
+3     7     SEPARATOR   ;
+4     1     KEYWORD     bool
+4     6     IDENTIFIER  flag
+4     11    OPERATOR    =
+4     13    NUMBER      3
+4     15    OPERATOR    +
+4     17    NUMBER      4
+4     18    SEPARATOR   ;
+5     1     IDENTIFIER  x
+5     3     OPERATOR    =
+5     5     KEYWORD     true
+5     9     SEPARATOR   ;
+6     1     KEYWORD     if
+6     4     SEPARATOR   (
+6     5     IDENTIFIER  x
+6     6     SEPARATOR   )
+6     8     SEPARATOR   {
+6     10    KEYWORD     print
+6     15    SEPARATOR   (
+6     16    IDENTIFIER  x
+6     17    SEPARATOR   )
+6     18    SEPARATOR   ;
+6     20    SEPARATOR   }
+7     1     KEYWORD     int
+7     5     IDENTIFIER  z
+7     7     OPERATOR    =
+7     9     IDENTIFIER  x
+7     11    OPERATOR    /
+7     13    NUMBER      0
+7     14    SEPARATOR   ;
+8     1     KEYWORD     bool
+8     6     IDENTIFIER  w
+8     8     OPERATOR    =
+8     10    IDENTIFIER  x
+8     12    OPERATOR    &&
+8     15    IDENTIFIER  flag
+8     19    SEPARATOR   ;
+9     1     KEYWORD     print
+9     6     SEPARATOR   (
+9     7     IDENTIFIER  x
+9     9     OPERATOR    +
+9     11    IDENTIFIER  flag
+9     15    SEPARATOR   )
+9     16    SEPARATOR   ;
+10    1     SEPARATOR   {
+10    3     KEYWORD     int
+10    7     IDENTIFIER  inner
+10    13    OPERATOR    =
+10    15    NUMBER      1
+10    16    SEPARATOR   ;
+10    18    SEPARATOR   }
+11    1     KEYWORD     print
+11    6     SEPARATOR   (
+11    7     IDENTIFIER  inner
+11    12    SEPARATOR   )
+11    13    SEPARATOR   ;
+
+==============================================================
+PHASE 2: SYNTAX ANALYSIS - abstract syntax tree
+==============================================================
+
+Program
+|-- VarDecl int x
+|   +-- Num 5
+|-- VarDecl int x
+|   +-- Num 6
+|-- Assign y
+|   +-- Num 10
+|-- VarDecl bool flag
+|   +-- BinOp +
+|       |-- Num 3
+|       +-- Num 4
+|-- Assign x
+|   +-- Bool true
+|-- If
+|   |-- Var x
+|   +-- Block
+|       +-- Print
+|           +-- Var x
+|-- VarDecl int z
+|   +-- BinOp /
+|       |-- Var x
+|       +-- Num 0
+|-- VarDecl bool w
+|   +-- BinOp &&
+|       |-- Var x
+|       +-- Var flag
+|-- Print
+|   +-- BinOp +
+|       |-- Var x
+|       +-- Var flag
+|-- Block
+|   +-- VarDecl int inner
+|       +-- Num 1
++-- Print
+    +-- Var inner
+
+==============================================================
+PHASE 3: SEMANTIC ANALYSIS - checks, typed AST, symbol table
+==============================================================
+
+Semantic Error (line 2): redeclaration of variable 'x' in the same scope (first declared on line 1)
+Semantic Error (line 3): undeclared variable 'y'
+Semantic Error (line 4): cannot initialize 'bool' variable 'flag' with a value of type 'int'
+Semantic Error (line 5): type mismatch: cannot assign 'bool' to variable 'x' of type 'int'
+Semantic Error (line 6): condition of 'if' must be 'bool', found 'int'
+Semantic Error (line 7): division by zero
+Semantic Error (line 8): operator '&&' requires 'bool' operands, found 'int' and 'bool'
+Semantic Error (line 9): operator '+' requires 'int' operands, found 'int' and 'bool'
+Semantic Error (line 11): undeclared variable 'inner'
+
+9 semantic error(s). Compilation failed.

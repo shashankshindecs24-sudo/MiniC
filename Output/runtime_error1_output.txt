@@ -1,0 +1,113 @@
+
+==============================================================
+PHASE 1: LEXICAL ANALYSIS - token table
+==============================================================
+
+LINE  COL   TYPE        VALUE
+------------------------------------
+2     1     KEYWORD     int
+2     5     IDENTIFIER  z
+2     7     OPERATOR    =
+2     9     NUMBER      0
+2     10    SEPARATOR   ;
+3     1     KEYWORD     int
+3     5     IDENTIFIER  a
+3     7     OPERATOR    =
+3     9     NUMBER      5
+3     10    SEPARATOR   ;
+4     1     KEYWORD     print
+4     6     SEPARATOR   (
+4     7     IDENTIFIER  a
+4     9     OPERATOR    /
+4     11    IDENTIFIER  z
+4     12    SEPARATOR   )
+4     13    SEPARATOR   ;
+
+==============================================================
+PHASE 2: SYNTAX ANALYSIS - abstract syntax tree
+==============================================================
+
+Program
+|-- VarDecl int z
+|   +-- Num 0
+|-- VarDecl int a
+|   +-- Num 5
++-- Print
+    +-- BinOp /
+        |-- Var a
+        +-- Var z
+
+==============================================================
+PHASE 3: SEMANTIC ANALYSIS - checks, typed AST, symbol table
+==============================================================
+
+Semantic checks passed. Typed AST:
+
+Program
+|-- VarDecl int z
+|   +-- Num 0   : int
+|-- VarDecl int a
+|   +-- Num 5   : int
++-- Print
+    +-- BinOp /   : int
+        |-- Var a   : int
+        +-- Var z   : int
+
+Symbol table:
+
+NAME      UNIQUE    TYPE   SCOPE    LINE  ADDR  VALUE
+--------------------------------------------------------
+z         z         int    global   2     0     0
+a         a         int    global   3     1     5
+
+==============================================================
+PHASE 4: INTERMEDIATE CODE - three-address code
+==============================================================
+
+    z = 0
+    a = 5
+    t1 = a / z
+    print t1
+
+==============================================================
+PHASE 5: CODE OPTIMIZATION - before / after
+==============================================================
+
+TAC BEFORE optimization (4 instructions):
+
+    z = 0
+    a = 5
+    t1 = a / z
+    print t1
+
+TAC AFTER optimization (2 instructions):
+
+    t1 = 5 / 0
+    print t1
+
+Techniques applied:
+  - Constant propagation: 2
+  - Dead code elimination (unused assignments): 2
+
+Instructions: 4 -> 2  (2 removed, 50% reduction)
+
+==============================================================
+PHASE 6: TARGET CODE - stack machine
+==============================================================
+
+    PUSH   5
+    PUSH   0
+    DIV
+    STORE  2          ; t1
+    LOAD   2          ; t1
+    PRINT
+    HALT
+
+Memory map (address -> name):
+  [2] t1 (int)
+
+==============================================================
+EXECUTION - program output
+==============================================================
+
+runtime error: division by zero

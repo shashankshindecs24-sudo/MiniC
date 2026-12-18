@@ -1,0 +1,34 @@
+
+==============================================================
+PHASE 1: LEXICAL ANALYSIS - token table
+==============================================================
+
+LINE  COL   TYPE        VALUE
+------------------------------------
+1     1     KEYWORD     int
+1     5     IDENTIFIER  x
+1     7     OPERATOR    =
+1     9     NUMBER      5
+1     13    NUMBER      3
+1     14    SEPARATOR   ;
+2     1     KEYWORD     int
+2     10    OPERATOR    =
+2     12    NUMBER      1
+2     13    SEPARATOR   ;
+3     1     KEYWORD     bool
+3     6     IDENTIFIER  b
+3     8     OPERATOR    =
+3     10    IDENTIFIER  x
+3     14    NUMBER      2
+3     15    SEPARATOR   ;
+4     1     KEYWORD     print
+4     6     SEPARATOR   (
+4     7     IDENTIFIER  x
+4     8     SEPARATOR   )
+4     9     SEPARATOR   ;
+
+Lexical Error (line 1, col 11): invalid character '@'
+Lexical Error (line 2, col 5): invalid identifier or number '3abc'
+Lexical Error (line 3, col 12): unexpected '&' (did you mean '&&'?)
+
+3 lexical error(s). Compilation failed.

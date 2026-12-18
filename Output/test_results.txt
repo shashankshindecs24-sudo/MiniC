@@ -1,0 +1,57 @@
+====================================================================================================
+FUNCTIONAL TESTS
+====================================================================================================
+T01  valid1.mc            valid              input: -      [PASS]
+      expected: 15
+      actual  : 15
+T02  valid2.mc            valid              input: -      [PASS]
+      expected: 10
+      actual  : 10
+T03  valid3.mc            valid              input: 4      [PASS]
+      expected: 2 | 1 | 4
+      actual  : 2 | 1 | 4
+T04  valid3.mc            valid              input: 7      [PASS]
+      expected: 2 | 1 | 0
+      actual  : 2 | 1 | 0
+T05  valid4.mc            valid              input: -      [PASS]
+      expected: 50
+      actual  : 50
+T06  valid5.mc            valid              input: 5      [PASS]
+      expected: 120
+      actual  : 120
+T07  valid5.mc            valid              input: 0      [PASS]
+      expected: 0
+      actual  : 0
+T08  valid6.mc            valid              input: -      [PASS]
+      expected: 14 | 20 | 2 | -3 | -1 | 5 | true | true | true | false | true
+      actual  : 14 | 20 | 2 | -3 | -1 | 5 | true | true | true | false | true
+T09  runtime_error1.mc    runtime error      input: -      [PASS]
+      expected: runtime error: division by zero
+      actual  : runtime error: division by zero
+T10  lex_error1.mc        invalid (lexical)  input: -      [PASS]
+      expected: 3 lexical error(s), with expected messages
+      actual  : 3 lexical error(s)
+T11  syntax_error1.mc     invalid (syntax)   input: -      [PASS]
+      expected: 4 syntax error(s), with expected messages
+      actual  : 4 syntax error(s)
+T12  semantic_error1.mc   invalid (semantic) input: -      [PASS]
+      expected: 9 semantic error(s), with expected messages
+      actual  : 9 semantic error(s)
+
+Result: 12/12 tests passed
+
+====================================================================================================
+OPTIMIZER CORRECTNESS: unoptimized vs optimized program output
+====================================================================================================
+FILE                INPUT   TAC INSTR   TARGET INSTR  SAME OUTPUT
+valid1.mc           -       12 -> 10    28 -> 24      PASS
+valid2.mc           -       15 -> 1     39 -> 3       PASS
+valid3.mc           4       15 -> 12    31 -> 25      PASS
+valid3.mc           7       15 -> 12    31 -> 25      PASS
+valid4.mc           -       5 -> 1      15 -> 3       PASS
+valid5.mc           5       25 -> 19    58 -> 40      PASS
+valid5.mc           0       25 -> 19    58 -> 40      PASS
+valid6.mc           -       32 -> 11    100 -> 23     PASS
+runtime_error1.mc   -       4 -> 2      11 -> 7       PASS
+
+Result: 9/9 optimized programs behave identically

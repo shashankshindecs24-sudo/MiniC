@@ -1,0 +1,13 @@
+﻿ID,Test file,Type,Input,Expected,Actual,Status
+T01,valid1.mc,valid,-,15,15,PASS
+T02,valid2.mc,valid,-,10,10,PASS
+T03,valid3.mc,valid,4,2 | 1 | 4,2 | 1 | 4,PASS
+T04,valid3.mc,valid,7,2 | 1 | 0,2 | 1 | 0,PASS
+T05,valid4.mc,valid,-,50,50,PASS
+T06,valid5.mc,valid,5,120,120,PASS
+T07,valid5.mc,valid,0,0,0,PASS
+T08,valid6.mc,valid,-,14 | 20 | 2 | -3 | -1 | 5 | true | true | true | false | true,14 | 20 | 2 | -3 | -1 | 5 | true | true | true | false | true,PASS
+T09,runtime_error1.mc,runtime error,-,runtime error: division by zero,runtime error: division by zero,PASS
+T10,lex_error1.mc,invalid (lexical),-,"3 lexical error(s), with expected messages",3 lexical error(s),PASS
+T11,syntax_error1.mc,invalid (syntax),-,"4 syntax error(s), with expected messages",4 syntax error(s),PASS
+T12,semantic_error1.mc,invalid (semantic),-,"9 semantic error(s), with expected messages",9 semantic error(s),PASS

@@ -1,0 +1,237 @@
+
+==============================================================
+PHASE 1: LEXICAL ANALYSIS - token table
+==============================================================
+
+LINE  COL   TYPE        VALUE
+------------------------------------
+2     1     KEYWORD     int
+2     5     IDENTIFIER  x
+2     7     OPERATOR    =
+2     9     NUMBER      1
+2     10    SEPARATOR   ;
+3     1     SEPARATOR   {
+4     5     KEYWORD     int
+4     9     IDENTIFIER  x
+4     11    OPERATOR    =
+4     13    NUMBER      2
+4     14    SEPARATOR   ;
+5     5     KEYWORD     print
+5     10    SEPARATOR   (
+5     11    IDENTIFIER  x
+5     12    SEPARATOR   )
+5     13    SEPARATOR   ;
+6     1     SEPARATOR   }
+7     1     KEYWORD     print
+7     6     SEPARATOR   (
+7     7     IDENTIFIER  x
+7     8     SEPARATOR   )
+7     9     SEPARATOR   ;
+8     1     KEYWORD     int
+8     5     IDENTIFIER  n
+8     6     SEPARATOR   ;
+9     1     KEYWORD     read
+9     5     SEPARATOR   (
+9     6     IDENTIFIER  n
+9     7     SEPARATOR   )
+9     8     SEPARATOR   ;
+10    1     KEYWORD     bool
+10    6     IDENTIFIER  even
+10    11    OPERATOR    =
+10    13    IDENTIFIER  n
+10    15    OPERATOR    %
+10    17    NUMBER      2
+10    19    OPERATOR    ==
+10    22    NUMBER      0
+10    23    SEPARATOR   ;
+11    1     KEYWORD     if
+11    4     SEPARATOR   (
+11    5     IDENTIFIER  even
+11    9     SEPARATOR   )
+11    11    KEYWORD     print
+11    16    SEPARATOR   (
+11    17    IDENTIFIER  n
+11    18    SEPARATOR   )
+11    19    SEPARATOR   ;
+11    21    KEYWORD     else
+11    26    KEYWORD     print
+11    31    SEPARATOR   (
+11    32    NUMBER      0
+11    33    SEPARATOR   )
+11    34    SEPARATOR   ;
+
+==============================================================
+PHASE 2: SYNTAX ANALYSIS - abstract syntax tree
+==============================================================
+
+Program
+|-- VarDecl int x
+|   +-- Num 1
+|-- Block
+|   |-- VarDecl int x
+|   |   +-- Num 2
+|   +-- Print
+|       +-- Var x
+|-- Print
+|   +-- Var x
+|-- VarDecl int n
+|-- Read n
+|-- VarDecl bool even
+|   +-- BinOp ==
+|       |-- BinOp %
+|       |   |-- Var n
+|       |   +-- Num 2
+|       +-- Num 0
++-- If
+    |-- Var even
+    |-- Print
+    |   +-- Var n
+    +-- Print
+        +-- Num 0
+
+==============================================================
+PHASE 3: SEMANTIC ANALYSIS - checks, typed AST, symbol table
+==============================================================
+
+Semantic checks passed. Typed AST:
+
+Program
+|-- VarDecl int x
+|   +-- Num 1   : int
+|-- Block
+|   |-- VarDecl int x
+|   |   +-- Num 2   : int
+|   +-- Print
+|       +-- Var x   : int
+|-- Print
+|   +-- Var x   : int
+|-- VarDecl int n
+|-- Read n
+|-- VarDecl bool even
+|   +-- BinOp ==   : bool
+|       |-- BinOp %   : int
+|       |   |-- Var n   : int
+|       |   +-- Num 2   : int
+|       +-- Num 0   : int
++-- If
+    |-- Var even   : bool
+    |-- Print
+    |   +-- Var n   : int
+    +-- Print
+        +-- Num 0   : int
+
+Symbol table:
+
+NAME      UNIQUE    TYPE   SCOPE    LINE  ADDR  VALUE
+--------------------------------------------------------
+x         x         int    global   2     0     1
+x         x_1       int    block1   4     1     2
+n         n         int    global   8     2     -
+even      even      bool   global   10    3     -
+
+==============================================================
+PHASE 4: INTERMEDIATE CODE - three-address code
+==============================================================
+
+    x = 1
+    x_1 = 2
+    print x_1
+    print x
+    n = 0
+    read n
+    t1 = n % 2
+    t2 = t1 == 0
+    even = t2
+    ifFalse even goto L1
+    print n
+    goto L2
+L1:
+    print 0
+L2:
+
+==============================================================
+PHASE 5: CODE OPTIMIZATION - before / after
+==============================================================
+
+TAC BEFORE optimization (15 instructions):
+
+    x = 1
+    x_1 = 2
+    print x_1
+    print x
+    n = 0
+    read n
+    t1 = n % 2
+    t2 = t1 == 0
+    even = t2
+    ifFalse even goto L1
+    print n
+    goto L2
+L1:
+    print 0
+L2:
+
+TAC AFTER optimization (12 instructions):
+
+    print 2
+    print 1
+    n = 0
+    read n
+    t1 = n % 2
+    even = t1 == 0
+    ifFalse even goto L1
+    print n
+    goto L2
+L1:
+    print 0
+L2:
+
+Techniques applied:
+  - Constant propagation: 2
+  - Redundant temporary elimination: 1
+  - Dead code elimination (unused assignments): 2
+
+Instructions: 15 -> 12  (3 removed, 20% reduction)
+
+==============================================================
+PHASE 6: TARGET CODE - stack machine
+==============================================================
+
+    PUSH   2
+    PRINT
+    PUSH   1
+    PRINT
+    PUSH   0
+    STORE  2          ; n
+    READ   2          ; n
+    LOAD   2          ; n
+    PUSH   2
+    MOD
+    STORE  4          ; t1
+    LOAD   4          ; t1
+    PUSH   0
+    EQ
+    STORE  3          ; even
+    LOAD   3          ; even
+    JZ     L1
+    LOAD   2          ; n
+    PRINT
+    JMP    L2
+L1:
+    PUSH   0
+    PRINT
+L2:
+    HALT
+
+Memory map (address -> name):
+  [2] n (int)
+  [3] even (bool)
+  [4] t1 (int)
+
+==============================================================
+EXECUTION - program output
+==============================================================
+
+2
+1
+2
