@@ -1,0 +1,29 @@
+FILE_PATH = r'C:\Users\Shashank Shinde\OneDrive\Desktop\program 9'
+
+def write():
+    text = input('Enter the paragraph: ')
+    with open(FILE_PATH, 'w') as file:
+        file.write(text)
+
+def read():
+    with open(FILE_PATH, 'r') as file:
+        data = file.read()
+    
+    # Capitalize the first letter of every word
+    capitalized_data = data.title()
+    
+    # Reverse the content (character-by-character)
+    reversed_data = capitalized_data[::-1]
+    
+    print('--------------------------------')
+    print('Original Content:')
+    print('--------------------------------')
+    print(data)
+    print('--------------------------------')
+    print('Modified Content (Capitalized & Reversed):')
+    print('--------------------------------')
+    print(reversed_data)
+    print('--------------------------------')
+
+write()
+read()
